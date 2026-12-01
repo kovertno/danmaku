@@ -7,11 +7,21 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 include(cmake/Dependencies.cmake)
 
-add_executable(danmaku
-    game/main.cpp
+add_library(engine STATIC
+    "engine/core/Window.cpp"
+    "engine/core/Input.cpp"
+    "engine/render/Renderer.cpp"
+    "engine/renderer/QuadRenderer.cpp"
 )
+target_include_directories(engine PUBLIC ${CMAKE_SOURCE_DIR}/engine)
+target_link_libraries(engine PUBLIC glfw glm::glm glad)
 
-target_link_libraries(danmaku PRIVATE glfw glm::glm glad)
+add_executable(danmaku
+   "game/main.cpp"
+   "game/Game.cpp"
+)
+target_include_directories(danmaku PRIVATE ${CMAKE_SOURCE_DIR}/game)
+target_link_libraries(danmaku PRIVATE engine)
 
 # copy shaders and assets next to the exe after every build
 add_custom_command(TARGET danmaku POST_BUILD

@@ -11,7 +11,8 @@ add_library(engine STATIC
     "engine/core/Window.cpp"
     "engine/core/Input.cpp"
     "engine/render/Renderer.cpp"
-    "engine/renderer/QuadRenderer.cpp"
+    "engine/render/QuadRenderer.cpp"
+    "engine/render/Shader.cpp"
 )
 target_include_directories(engine PUBLIC ${CMAKE_SOURCE_DIR}/engine)
 target_link_libraries(engine PUBLIC glfw glm::glm glad)

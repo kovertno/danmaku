@@ -18,6 +18,10 @@ void Game::Render() {
 
 }
 
+bool Game::Init() {
+	
+}
+
 void Game::Run() {
 
 	if(!m_window.InitWindow())
@@ -33,3 +37,5 @@ void Game::Run() {
 
 	}
 }
+
+Game::~Game() = default;

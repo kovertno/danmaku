@@ -3,6 +3,7 @@
 #include <iostream>
 #include <sstream>
 #include <fstream>
+#include <stdexcept>
 
 engine::Shader::Shader(const char* vertexPath, const char* fragmentPath) {
     // 1. retrieve the vertex/fragment source code from filePath
@@ -31,6 +32,8 @@ engine::Shader::Shader(const char* vertexPath, const char* fragmentPath) {
     }
     catch (const std::ifstream::failure& e) {
         std::cout << "ERROR::ENGINE::SHADER::FILE_NOT_READ_SUCCESFULLY" << e.what() << std::endl;
+
+        throw;
     }
     const char* vShaderCode = vertexCode.c_str();
     const char* fShaderCode = fragmentCode.c_str();
@@ -48,7 +51,10 @@ engine::Shader::Shader(const char* vertexPath, const char* fragmentPath) {
     if (!success) {
         glGetShaderInfoLog(vertex, 512, nullptr, infoLog);
         std::cout << vertexPath << std::endl;
-        std::cout << "ERROR::ENGINE::SHADER::VERTEX::COMPILATION_FAILED\n" << infoLog << std::endl;
+
+        glDeleteShader(vertex);
+
+        throw std::runtime_error(std::string("ERROR::ENGINE::SHADER::VERTEX::COMPILATION_FAILED\n") + infoLog);
     }
 
 
@@ -60,7 +66,11 @@ engine::Shader::Shader(const char* vertexPath, const char* fragmentPath) {
     if (!success) {
         glGetShaderInfoLog(fragment, 512, nullptr, infoLog);
         std::cout << fragmentPath << std::endl;
-        std::cout << "ERROR::ENGINE::SHADER::FRAGMENT::COMPILATION_FAILED\n" << infoLog << std::endl;
+
+        glDeleteShader(vertex);
+        glDeleteShader(fragment);
+
+        throw std::runtime_error(std::string("ERROR::ENGINE::SHADER::FRAGMENT::COMPILATION_FAILED\n") + infoLog);
     }
 
     // shader program
@@ -72,7 +82,12 @@ engine::Shader::Shader(const char* vertexPath, const char* fragmentPath) {
     glGetProgramiv(ID, GL_LINK_STATUS, &success);
 	if (!success) {
 		glGetProgramInfoLog(ID, 512, nullptr, infoLog);
-		std::cout << "ERROR::ENGINE::SHADER::PROGRAM::LINKING_FAILED\n" << infoLog << std::endl;
+
+        glDeleteShader(vertex);
+        glDeleteShader(fragment);
+        glDeleteProgram(ID);
+
+		throw std::runtime_error(std::string("ERROR::ENGINE::SHADER::PROGRAM::LINKING_FAILED\n") + infoLog);
 	}
 
 	glDeleteShader(vertex);

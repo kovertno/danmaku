@@ -3,6 +3,7 @@
 
 #include "Shader.hpp"
 #include "QuadRenderer.hpp"
+#include <glm/glm.hpp>
 
 namespace engine {
 
@@ -10,8 +11,10 @@ namespace engine {
 		private:
 			Shader shader;
 			QuadRenderer quad;
-		public:
 
+			glm::mat4 projection;
+
+		public:
 		Renderer(const char* vertexPath, const char* fragmentPath);
 		~Renderer() = default;
 
@@ -20,7 +23,7 @@ namespace engine {
 
 		void SetClearColor(float r, float g, float b, float a);
 		void Clear();
-		void Draw() const;
+		void Draw(const glm::mat4& model) const;
 	};
 
 

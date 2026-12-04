@@ -1,72 +1,62 @@
 #include "Game.hpp"
+
 #include "core/Input.hpp"
 #include "render/Renderer.hpp"
 
 #include <iostream>
 #include <exception>
-#include <glm/glc/matrix_transform.hpp>
+#include <glm/gtc/matrix_transform.hpp>
+
+Game::~Game() = default;
 
 void Game::Update() {
+    if (engine::IsKeyPressed(m_window, engine::Key::Escape)) {
+        m_window.RequestClose();
+    }
 
-	if (engine::IsKeyPressed(m_window, engine::Key::Escape)) {
-		m_window.RequestClose();
-	}
-
-	m_renderer->SetClearColor(0.25f, 0.31f, 0.52f, 0.8f);
-
+    m_renderer->SetClearColor(0.25f, 0.31f, 0.52f, 0.8f);
 }
 
 void Game::Render() {
+    m_renderer->Clear();
 
-	m_renderer->Clear();
+    glm::mat4 model(1.0f);
 
-	glm::mat4 model(1.0f);
-	model = glm::translate(model, glm::vec3(810.0f, 480.0f, 0.0f));
-	model = glm::scale(model, glm::vec3(200.0f, 200.0f, 1.0f));
+    model = glm::translate(model, glm::vec3(810.0f, 480.0f, 0.0f));
 
-	m_renderer->Draw(model);
+    model = glm::scale(model, glm::vec3(200.0f, 200.0f, 1.0f));
+
+    m_renderer->Draw(model);
 }
 
-<<<<<<< HEAD
 bool Game::Init() {
-=======
-bool Game::Init() {
-	
+    if (!m_window.InitWindow())
+        return false;
+
+    m_renderer = std::make_unique<engine::Renderer>("shaders/QuadShader.vs", "shaders/QuadShader.fs");
+
+    return true;
 }
 
 void Game::Run() {
+    try {
+        if (!Init()) {
+            std::cerr << "GAME INIT FAILED!" << std::endl;
+            return;
+        }
 
->>>>>>> 5e72847b744be814940736d0997438f7b9b3c341
-	if(!m_window.InitWindow())
-		return false;
+        while (!m_window.ShouldClose()) {
+            m_window.PollEvents();
 
-	m_renderer = std::make_unique<engine::Renderer>("shaders/QuadShader.vs", "shaders/QuadShader.fs");
+            Update();
+            Render();
 
-	return true;
+            m_window.SwapBuffers();
+        }
+    }
+    catch (const std::exception& e) {
+        std::cerr << "GAME ERROR: " << e.what() << std::endl;
+    }
+
+    m_renderer.reset();
 }
-
-void Game::Run() {
-	
-	try {
-		if(!Init()) {
-			std::cerr << "GAME INIT FAILED!" << std::endl;
-			return;
-		}
-
-		while (!m_window.ShouldClose()) {
-			m_window.PollEvents();
-
-			Update();
-			Render();
-
-			m_window.SwapBuffers();
-		}
-	}
-	catch (const std::exception &e) {
-		std::cerr << "GAME ERROR: " << e.what() << std::endl;
-	}
-
-	m_renderer.reset();
-}
-
-Game::~Game() = default;

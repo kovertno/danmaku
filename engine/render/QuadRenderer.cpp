@@ -7,12 +7,12 @@ void engine::QuadRenderer::Init() {
 		 0.5, -0.5,  //1:bot r
 		 0.5,  0.5,  //2:top r
 		-0.5,  0.5   //3:top l
-	}
+	};
 
 	unsigned int indices[] = {
 		0, 1, 2,
 		2, 3, 0
-	}
+	};
 
 	glGenVertexArrays(1, &m_vao);
 	glGenBuffers(1, &m_vbo);

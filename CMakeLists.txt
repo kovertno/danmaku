@@ -20,6 +20,8 @@ target_link_libraries(engine PUBLIC glfw glm::glm glad)
 add_executable(danmaku
    "game/main.cpp"
    "game/Game.cpp"
+   "game/characters/Character.cpp"
+   "game/characters/Reimu.cpp"
 )
 target_include_directories(danmaku PRIVATE ${CMAKE_SOURCE_DIR}/game)
 target_link_libraries(danmaku PRIVATE engine)

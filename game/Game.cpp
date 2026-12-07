@@ -9,12 +9,13 @@
 
 Game::~Game() = default;
 
-void Game::Update() {
+void Game::Update(float deltaTime) {
     if (engine::IsKeyPressed(m_window, engine::Key::Escape)) {
         m_window.RequestClose();
     }
 
-    m_renderer->SetClearColor(0.25f, 0.31f, 0.52f, 0.8f);
+	engine::PlayerInput input {engine::ProcessInput(m_window)};
+	m_reimu.Move(input.movement, deltaTime);
 }
 
 void Game::Render() {
@@ -22,7 +23,7 @@ void Game::Render() {
 
     glm::mat4 model(1.0f);
 
-    model = glm::translate(model, glm::vec3(810.0f, 480.0f, 0.0f));
+    model = glm::translate(model, glm::vec3(m_reimu.GetPosition().x, m_reimu.GetPosition().y, 0.0f));
 
     model = glm::scale(model, glm::vec3(200.0f, 200.0f, 1.0f));
 
@@ -34,11 +35,14 @@ bool Game::Init() {
         return false;
 
     m_renderer = std::make_unique<engine::Renderer>("shaders/QuadShader.vs", "shaders/QuadShader.fs");
+	m_renderer->SetClearColor(0.25f, 0.31f, 0.52f, 0.8f);
 
     return true;
 }
 
 void Game::Run() {
+	static constexpr float dt = 1.0f / 60.0f;
+
     try {
         if (!Init()) {
             std::cerr << "GAME INIT FAILED!" << std::endl;
@@ -48,7 +52,7 @@ void Game::Run() {
         while (!m_window.ShouldClose()) {
             m_window.PollEvents();
 
-            Update();
+            Update(dt);
             Render();
 
             m_window.SwapBuffers();

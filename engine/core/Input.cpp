@@ -33,3 +33,22 @@ namespace {
 bool engine::IsKeyPressed(const Window& window, Key key) {
 	return glfwGetKey(window.GetHandle(), ToGlfwKey(key)) == GLFW_PRESS;
 }
+
+engine::PlayerInput engine::ProcessInput(const Window& window) {
+	PlayerInput input;
+
+	if(IsKeyPressed(window, engine::Key::Up)){
+		input.movement.y += 1.0f;
+	}
+	if(IsKeyPressed(window, engine::Key::Down)){
+		input.movement.y -= 1.0f;
+	}
+	if(IsKeyPressed(window, engine::Key::Left)){
+		input.movement.x -= 1.0f;
+	}
+	if(IsKeyPressed(window, engine::Key::Right)){
+		input.movement.x += 1.0f;
+	}
+
+	return input;
+}

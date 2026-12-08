@@ -9,7 +9,7 @@ include(cmake/Dependencies.cmake)
 
 add_library(engine STATIC
     "engine/core/Window.cpp"
-    "engine/core/Input.cpp"
+    "engine/core/InputManager.cpp"
     "engine/render/Renderer.cpp"
     "engine/render/QuadRenderer.cpp"
     "engine/render/Shader.cpp"

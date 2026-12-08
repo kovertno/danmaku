@@ -5,6 +5,7 @@ struct GLFWwindow;
 
 namespace engine {
 
+	class InputManager;
 
 	class Window {
 	private:
@@ -29,6 +30,10 @@ namespace engine {
 		void SwapBuffers();
 		bool ShouldClose() const;
 		void RequestClose();
+		double GetTime() const;
+
+		void SetInputManager(InputManager& inputManager);
+
 		GLFWwindow* GetHandle() const;
 	};
 

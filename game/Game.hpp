@@ -2,28 +2,28 @@
 #define GAME_HPP
 
 #include "core/Window.hpp"
-
+#include "characters/Reimu.hpp"
 #include <memory>
 
 namespace engine {
-    class Renderer;
+	class Renderer;
 }
 
 class Game {
 private:
-    engine::Window m_window{1620, 960};
+	engine::Window m_window { 1620, 960 };
+	std::unique_ptr<engine::Renderer> m_renderer;
+	Reimu m_reimu { glm::vec2(810.0f, 480.0f) };
 
-    std::unique_ptr<engine::Renderer> m_renderer;
-
-    void Update();
-    void Render();
+	void Update(float deltaTime);
+	void Render();
 
 public:
-    Game() = default;
-    ~Game();
+	Game() = default;
+	~Game();
 
-    bool Init();
-    void Run();
+	bool Init();
+	void Run();
 };
 
 #endif

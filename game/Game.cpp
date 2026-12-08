@@ -2,7 +2,6 @@
 
 #include "core/Input.hpp"
 #include "render/Renderer.hpp"
-
 #include <iostream>
 #include <exception>
 #include <glm/gtc/matrix_transform.hpp>
@@ -41,18 +40,33 @@ bool Game::Init() {
 }
 
 void Game::Run() {
-	static constexpr float dt = 1.0f / 60.0f;
-
     try {
         if (!Init()) {
             std::cerr << "GAME INIT FAILED!" << std::endl;
             return;
         }
 
+        constexpr double FIXED_DT = 1.0/60.0;
+
+        double previousTime = m_window.GetTime();
+        double accumulator = 0.0;
+
         while (!m_window.ShouldClose()) {
             m_window.PollEvents();
 
-            Update(dt);
+            double currentTime = m_window.GetTime();
+            double frameTime = currentTime - previousTime;
+            
+            previousTime = currentTime;
+
+            accumulator += frameTime;
+
+            // catch-up mechanism to make the game updates consistent, even when we have lower framerate
+            while(accumulator >= FIXED_DT) {
+                Update(static_cast<float>(FIXED_DT));
+                accumulator -= FIXED_DT;
+            }
+            
             Render();
 
             m_window.SwapBuffers();

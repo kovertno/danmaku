@@ -1,8 +1,14 @@
 #include "Window.hpp"
-
+#include "InputManager.hpp"
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 #include <iostream>
+
+namespace {
+	void KeyCallback(GLFWwindow* window, int key, int, int action, int) {
+
+	}
+}
 
 engine::Window::~Window() {
 	if (m_handle)
@@ -16,7 +22,10 @@ bool engine::Window::InitWindow() {
 		std::cout << "GLFW error " << error << ": " << desc << std::endl;
 		});
 
-	glfwInit();
+	if(!glfwInit()) {
+		std::cerr << "Failed to initialize GLFW.\n";
+		return false;
+	}
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 6);
 	glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
@@ -56,6 +65,15 @@ bool engine::Window::ShouldClose() const {
 
 void engine::Window::RequestClose() {
 	glfwSetWindowShouldClose(m_handle, true);
+}
+
+double engine::Window::GetTime() const {
+	return glfwGetTime();
+}
+
+void engine::Window::SetInputManager(InputManager& inputManager) {
+	glfwSetWindowUserPointer(m_handle, &inputManager);
+	glfwSetKeyCallback(m_handle, KeyCallback);
 }
 
 GLFWwindow* engine::Window::GetHandle() const{

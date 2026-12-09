@@ -3,10 +3,71 @@
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 #include <iostream>
+#include <optional>
 
+// GLFW-specific helpers used only inside this file
 namespace {
-	void KeyCallback(GLFWwindow* window, int key, int, int action, int) {
+	// converts GLFW key codes into engine keys
+	// unsupported keys return nullopt
+	std::optional<engine::Key> FromGlfwKey(int key) {
+		switch(key) {
+			case GLFW_KEY_ESCAPE:
+				return engine::Key::Escape;
+			
+			case GLFW_KEY_LEFT:
+				return engine::Key::Left;
 
+			case GLFW_KEY_RIGHT:
+				return engine::Key::Right;
+
+			case GLFW_KEY_UP:
+				return engine::Key::Up;
+
+			case GLFW_KEY_DOWN:
+				return engine::Key::Down;
+
+			case GLFW_KEY_LEFT_SHIFT:
+				return engine::Key::Shift;
+
+			case GLFW_KEY_Z:
+				return engine::Key::Z;
+
+			case GLFW_KEY_X:
+				return engine::Key::X;
+
+			default:
+				return std::nullopt;
+		}
+	}
+
+	// called by GLFW when keyboard events are processed
+	// records supported press/release events without modifying gameplay state
+	void KeyCallback(GLFWwindow* window, int key, int, int action, int) {
+		if(action != GLFW_PRESS && action != GLFW_RELEASE) {
+			return;
+		}
+
+		auto convertedKey = FromGlfwKey(key);
+
+		if(!convertedKey) {
+			return;
+		}
+
+		engine::InputEvent event{
+			*convertedKey, // Safe to dereference because we already checked for an empty optional.
+			action == GLFW_PRESS,
+			glfwGetTime()
+		};
+
+		// GLFW stores our InputManager address as a generic void*
+		// Convert it back to InputManager* to access its methods
+		auto* manager = static_cast<engine::InputManager*>(glfwGetWindowUserPointer(window));
+
+		if(!manager) {
+			return;
+		}
+
+		manager->PushEvent(event);
 	}
 }
 
@@ -72,7 +133,9 @@ double engine::Window::GetTime() const {
 }
 
 void engine::Window::SetInputManager(InputManager& inputManager) {
+	// store the managers address in GLFW
 	glfwSetWindowUserPointer(m_handle, &inputManager);
+	// register the callback GLFW invokes when processing keyboard events
 	glfwSetKeyCallback(m_handle, KeyCallback);
 }
 

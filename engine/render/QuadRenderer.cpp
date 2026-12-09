@@ -42,5 +42,5 @@ void engine::QuadRenderer::Draw() const {
 engine::QuadRenderer::~QuadRenderer() {
 	glDeleteBuffers(1, &m_ebo);
 	glDeleteBuffers(1, &m_vbo);
-	glDeleteVertexArrays(1, &m_vao)
+	glDeleteVertexArrays(1, &m_vao);
 }

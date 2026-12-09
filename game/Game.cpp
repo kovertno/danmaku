@@ -1,6 +1,5 @@
 #include "Game.hpp"
 
-#include "core/Input.hpp"
 #include "render/Renderer.hpp"
 #include <iostream>
 #include <exception>
@@ -9,12 +8,12 @@
 Game::~Game() = default;
 
 void Game::Update(float deltaTime) {
-    if (engine::IsKeyPressed(m_window, engine::Key::Escape)) {
+    if (m_inputManager.IsPressed(engine::Key::Escape)) {
         m_window.RequestClose();
     }
 
-	engine::PlayerInput input {engine::ProcessInput(m_window)};
-	m_reimu.Move(input.movement, deltaTime);
+	engine::PlayerInput input = m_inputManager.ProcessInput();
+    m_reimu.Move(input.movement, deltaTime);
 }
 
 void Game::Render() {
@@ -33,6 +32,9 @@ bool Game::Init() {
     if (!m_window.InitWindow())
         return false;
 
+    // Register keyboard callbacks after the GLFW window exists.
+    m_window.SetInputManager(m_inputManager);
+
     m_renderer = std::make_unique<engine::Renderer>("shaders/QuadShader.vs", "shaders/QuadShader.fs");
 	m_renderer->SetClearColor(0.25f, 0.31f, 0.52f, 0.8f);
 
@@ -48,8 +50,12 @@ void Game::Run() {
 
         constexpr double FIXED_DT = 1.0/60.0;
 
+        // Real-time tracking and fixed-step simulation bookkeeping
         double previousTime = m_window.GetTime();
         double accumulator = 0.0;
+
+        // Uses the same clock as GLFW event timestamps.
+        double simulationTime = previousTime;
 
         while (!m_window.ShouldClose()) {
             m_window.PollEvents();
@@ -61,8 +67,14 @@ void Game::Run() {
 
             accumulator += frameTime;
 
-            // catch-up mechanism to make the game updates consistent, even when we have lower framerate
+            // Accumulate real elapsed time, then simulate in fixed 60 Hz steps.
+            // Multiple updates may run before a single rendered frame if fps is lower than intended.
             while(accumulator >= FIXED_DT) {
+                // Advance the simulation clock and apply input events
+                // belonging to this tick before updating gameplay.
+                simulationTime += FIXED_DT;
+                m_inputManager.ProcessEvents(simulationTime);
+
                 Update(static_cast<float>(FIXED_DT));
                 accumulator -= FIXED_DT;
             }
@@ -76,5 +88,6 @@ void Game::Run() {
         std::cerr << "GAME ERROR: " << e.what() << std::endl;
     }
 
+    // destroy render object and set uniqueptr to empty
     m_renderer.reset();
 }

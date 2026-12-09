@@ -7,6 +7,8 @@
 
 namespace engine {
 
+	// coordinates shader usage, transformations, and drawind
+	// owns the rendering resources used by the OpenGL pipeline
 	class Renderer {
 		private:
 			Shader shader;

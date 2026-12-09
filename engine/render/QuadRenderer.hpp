@@ -3,6 +3,8 @@
 
 namespace engine {
 
+	// owns the OpenGL resources needed to draw a quad
+	// the rendered applies transformations to position and scales it
 	class QuadRenderer {
 	private:
 		unsigned int m_vao {0};

@@ -6,6 +6,8 @@
 
 namespace engine {
 
+    // owns the OpenGL shader program
+    // loads, compiles, links shaders, provides uniform setters
     class Shader {
         private:
             unsigned int ID {0};
@@ -14,9 +16,9 @@ namespace engine {
         Shader(const char* vertexPath, const char* fragmentPath);
         ~Shader();
 
+        // Prevent multiple Shader objects from owning the same OpenGL program.
         Shader(const Shader&) = delete;
         Shader& operator=(const Shader&) = delete;
-
 
         void Use() const;
 

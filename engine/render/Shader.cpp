@@ -12,7 +12,7 @@ engine::Shader::Shader(const char* vertexPath, const char* fragmentPath) {
     std::ifstream vShaderFile;
     std::ifstream fShaderFile;
 
-    // ensure ifsream can throw exceptions:
+    // Make file operations throw exceptions on read/open failures
     vShaderFile.exceptions(std::ifstream::failbit | std::ifstream::badbit);
     fShaderFile.exceptions(std::ifstream::failbit | std::ifstream::badbit);
     try {
@@ -33,6 +33,7 @@ engine::Shader::Shader(const char* vertexPath, const char* fragmentPath) {
     catch (const std::ifstream::failure& e) {
         std::cout << "ERROR::ENGINE::SHADER::FILE_NOT_READ_SUCCESFULLY" << e.what() << std::endl;
 
+        // Preserve the original exception for Game to handle.
         throw;
     }
     const char* vShaderCode = vertexCode.c_str();
